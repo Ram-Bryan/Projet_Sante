@@ -11,6 +11,7 @@ import mg.itu.model.ModelView;
 import mg.itu.model.MySession;
 import model.Patient;
 import model.Utilisateur;
+import service.PatientEventPublisher;
 import service.PatientService;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -22,6 +23,9 @@ public class PatientController {
 
     @Autowired
     private PatientService patientService;
+
+    @Autowired
+    private PatientEventPublisher patientEventPublisher;
 
     @WebAPI
     @UrlMapping(url = "/api/patients", method = "GET")
@@ -106,6 +110,11 @@ public class PatientController {
     public ModelView create(Patient patient, Utilisateur utilisateur) {
         try {
             patientService.create(patient, utilisateur);
+
+            if (patient.getId() != 0) {
+                patientEventPublisher.publishPatientCreated(patient.getId());
+            }
+
             ModelView modelView = new ModelView("patients");
             modelView.addAttribute("patients", patientService.findAll());
             modelView.addAttribute("utilisateurs", patientService.findAllUtilisateurs());
@@ -118,7 +127,8 @@ public class PatientController {
             modelView.addAttribute("utilisateur", utilisateur);
             modelView.addAttribute("sexes", patientService.findAllSexes());
             modelView.addAttribute("error", exception instanceof IllegalArgumentException
-                    ? exception.getMessage() : "Cet e-mail est dejà utilise ou les informations ne sont pas valides.");
+                    ? exception.getMessage()
+                    : "Cet e-mail est dejà utilise ou les informations ne sont pas valides.");
             return modelView;
         }
     }
@@ -159,7 +169,8 @@ public class PatientController {
             modelView.addAttribute("utilisateur", utilisateur);
             modelView.addAttribute("sexes", patientService.findAllSexes());
             modelView.addAttribute("error", exception instanceof IllegalArgumentException
-                    ? exception.getMessage() : "Cet e-mail est dejà utilise ou les informations ne sont pas valides.");
+                    ? exception.getMessage()
+                    : "Cet e-mail est dejà utilise ou les informations ne sont pas valides.");
             return modelView;
         }
     }
