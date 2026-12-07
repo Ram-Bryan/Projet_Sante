@@ -1,0 +1,11 @@
+/build/
+/*.war
+/sources.txt
+/war_contents.txt
+
+/uploads/*
+!/uploads/.gitkeep
+
+.DS_Store
+Thumbs.db
+*.log
