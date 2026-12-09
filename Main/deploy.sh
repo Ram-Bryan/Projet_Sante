@@ -4,7 +4,7 @@
 # Build Script for Spring MVC Test Application
 # ============================================
 
-APP_NAME="Projet_Sante2"
+APP_NAME="Projet_Sante"
 
 SRC_DIR="src/main/java"
 RESOURCES_DIR="src/main/resources"

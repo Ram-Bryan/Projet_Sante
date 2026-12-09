@@ -35,6 +35,15 @@ String role = (String) request.getAttribute("role");
                     <div><dt>Telephone</dt><dd><%= patient.getTelephone() == null ? "" : patient.getTelephone() %></dd></div>
                     <div class="full-width"><dt>Adresse</dt><dd><%= patient.getAdresse() == null ? "" : patient.getAdresse() %></dd></div>
                 </dl>
+                <% String qrcode = (String) request.getAttribute("qrcode"); %>
+                <div class="qrcode-section">
+                    <h3>QR code du dossier</h3>
+                    <% if (qrcode != null) { %>
+                        <img class="qrcode-image" src="<%= qrcode %>" alt="QR code du patient <%= patient.getPrenom() %> <%= patient.getNom() %>">
+                    <% } else { %>
+                        <p class="muted">Le QR code n'a pas encore été généré.</p>
+                    <% } %>
+                </div>
             </section>
         <% } else { %>
             <p class="alert">Aucun dossier patient n'est associe à ce compte. Contactez l'administration.</p>

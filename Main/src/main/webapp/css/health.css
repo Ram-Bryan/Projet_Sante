@@ -89,6 +89,9 @@ small { margin-top: 6px; font-size: 12px; }
 .demo-credentials { display: grid; gap: 5px; margin-top: 24px; padding: 12px 14px; border: 1px solid #e0e3e2; border-radius: 5px; background: #f3f4f4; color: #707778; font-size: 12px; }
 .demo-credentials p { margin: 0 0 2px; color: #5f6667; font-weight: 700; }
 .demo-credentials strong { color: #515859; }
+.qrcode-section { margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--line); text-align: center; }
+.qrcode-section h3 { margin: 0 0 14px; }
+.qrcode-image { width: 220px; max-width: 100%; height: auto; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: white; }
 @keyframes appear { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 760px) {
     .content-shell { margin-top: 32px; }

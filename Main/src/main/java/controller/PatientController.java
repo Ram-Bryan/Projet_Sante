@@ -13,6 +13,7 @@ import model.Patient;
 import model.Utilisateur;
 import service.PatientEventPublisher;
 import service.PatientService;
+import service.QrCodeService;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -26,6 +27,9 @@ public class PatientController {
 
     @Autowired
     private PatientEventPublisher patientEventPublisher;
+
+    @Autowired
+    private QrCodeService qrCodeService;
 
     @WebAPI
     @UrlMapping(url = "/api/patients", method = "GET")
@@ -74,6 +78,7 @@ public class PatientController {
             modelView.addAttribute("patient", patient);
             modelView.addAttribute("utilisateur", patientService.findUtilisateurById(patient.getUtilisateurId()));
             modelView.addAttribute("sexe", patientService.findSexeById(patient.getSexeId()));
+            modelView.addAttribute("qrcode", qrCodeService.findDataUri(patient.getId()));
             modelView.addAttribute("role", role);
             return modelView;
         }
@@ -84,6 +89,7 @@ public class PatientController {
             modelView.addAttribute("patient", patient);
             modelView.addAttribute("utilisateur", userId == null ? null : patientService.findUtilisateurById(userId));
             modelView.addAttribute("sexe", patient == null ? null : patientService.findSexeById(patient.getSexeId()));
+            modelView.addAttribute("qrcode", patient == null ? null : qrCodeService.findDataUri(patient.getId()));
             modelView.addAttribute("role", role);
             return modelView;
         }

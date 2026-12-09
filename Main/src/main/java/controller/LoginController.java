@@ -12,6 +12,7 @@ import model.Sexe;
 import model.Utilisateur;
 import service.AuthenticationService;
 import service.PatientService;
+import service.QrCodeService;
 
 @Controller
 public class LoginController {
@@ -21,6 +22,9 @@ public class LoginController {
 
     @Autowired
     private PatientService patientService;
+
+    @Autowired
+    private QrCodeService qrCodeService;
 
     @UrlMapping(url = "/", method = "GET")
     public ModelView home() { return new ModelView("login"); }
@@ -55,6 +59,7 @@ public class LoginController {
             modelView.addAttribute("patient", patient);
             modelView.addAttribute("utilisateur", utilisateur);
             modelView.addAttribute("sexe", patient == null ? null : patientService.findSexeById(patient.getSexeId()));
+            modelView.addAttribute("qrcode", patient == null ? null : qrCodeService.findDataUri(patient.getId()));
             modelView.addAttribute("role", role.getLibelle());
             return modelView;
         }
