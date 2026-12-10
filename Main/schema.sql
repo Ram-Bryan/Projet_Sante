@@ -91,13 +91,13 @@ admin123
 jean123
 ...
 */
-INSERT INTO utilisateur (id, email, mdp, role_id) VALUES
-(1, 'admin@gmail.com',  '$2a$12$43WNz.rbn3UH39pCS.QcSemfqSTqxeZr31A1/sVcXe6yDsBSdIw1y', 2),
-(2, 'jean@gmail.com',   '$2a$12$9oHfJHCm.bU/I1ISodxFte/9spAg/OjfWcGLygxZytbeZ.UYG2AqO', 1),
-(3, 'marie@gmail.com',   '$2a$12$e0GZbXRIu5nPj.7OG3T/A.YANw3ybpDd3jhHDrJB4M0gr/Yfb2HWi', 1),
-(4, 'paul@gmail.com',  '$2a$12$pF8DAzkyqf1L1konLiS/BeNtofnRi0d3pTQvE8FoVNnjiQpdGaA6O', 1),
-(5, 'sophie@gmail.com', '$2a$12$A58Z.LznjW1TrAVUmaXBZOG/dqAogAP0w2Ue9.WuhlZ0D3ijNNEUK', 1),
-(6, 'tojo@gmail.com',   '$2a$12$Hjj48/dUjd64VOBwiJor3u1zbWYEpSPdhxjCw0ObZI.pbuY9XcGoS', 1);
+INSERT INTO utilisateur (email, mdp, role_id) VALUES
+('admin@gmail.com',  '$2a$12$43WNz.rbn3UH39pCS.QcSemfqSTqxeZr31A1/sVcXe6yDsBSdIw1y', 2),
+('jean@gmail.com',   '$2a$12$9oHfJHCm.bU/I1ISodxFte/9spAg/OjfWcGLygxZytbeZ.UYG2AqO', 1),
+('marie@gmail.com',   '$2a$12$e0GZbXRIu5nPj.7OG3T/A.YANw3ybpDd3jhHDrJB4M0gr/Yfb2HWi', 1),
+('paul@gmail.com',  '$2a$12$pF8DAzkyqf1L1konLiS/BeNtofnRi0d3pTQvE8FoVNnjiQpdGaA6O', 1),
+('sophie@gmail.com', '$2a$12$A58Z.LznjW1TrAVUmaXBZOG/dqAogAP0w2Ue9.WuhlZ0D3ijNNEUK', 1),
+('tojo@gmail.com',   '$2a$12$Hjj48/dUjd64VOBwiJor3u1zbWYEpSPdhxjCw0ObZI.pbuY9XcGoS', 1);
 
 -- 2. Patients (utilisateur_id = id du compte cree au-dessus)
 INSERT INTO patient (utilisateur_id, nom, prenom, date_naissance, telephone, adresse, sexe_id) VALUES

@@ -13,14 +13,14 @@ WEB_DIR="src/main/webapp"
 BUILD_DIR="build"
 PROJECT_LIB="lib"
 
-# TOMCAT_LIB="/home/bryan/Softwares/Tomcat/tomcat-10/lib"
-# TOMCAT_WEBAPPS="/home/bryan/Softwares/Tomcat/tomcat-10/webapps"
-# TOMCAT_BIN="/home/bryan/Softwares/Tomcat/tomcat-10/bin"
+TOMCAT_LIB="/home/bryan/Softwares/Tomcat/tomcat-10/lib"
+TOMCAT_WEBAPPS="/home/bryan/Softwares/Tomcat/tomcat-10/webapps"
+TOMCAT_BIN="/home/bryan/Softwares/Tomcat/tomcat-10/bin"
 
 
-TOMCAT_LIB="/home/itu/Softwares/apache/apache-tomcat-10.1.40/lib"
-TOMCAT_WEBAPPS="/home/itu/Softwares/apache/apache-tomcat-10.1.40/webapps"
-TOMCAT_BIN="/home/itu/Softwares/apache/apache-tomcat-10.1.40/bin"
+# TOMCAT_LIB="/home/itu/Softwares/apache/apache-tomcat-10.1.40/lib"
+# TOMCAT_WEBAPPS="/home/itu/Softwares/apache/apache-tomcat-10.1.40/webapps"
+# TOMCAT_BIN="/home/itu/Softwares/apache/apache-tomcat-10.1.40/bin"
 
 
 JDBC="E:/Dossier_Bryan/ITU/tools/mysql.jar"
