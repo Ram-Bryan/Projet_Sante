@@ -1,3 +1,4 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="java.util.List,model.Patient" %>
 <%
 Object selectedPatientIdValue = request.getAttribute("patientId");
@@ -14,6 +15,9 @@ String error = (String) request.getAttribute("error");
     <link rel="stylesheet" href="<%= request.getContextPath() %>/css/health.css">
 </head>
 <body>
+    <div class="application-shell">
+        <jsp:include page="./sidebar.jsp" />
+        <div class="application-content">
     <header class="topbar">
         <a class="brand" href="<%= request.getContextPath() %>/patients"><span class="brand-mark">+</span> Sante</a>
         <div class="topbar-actions"><span class="role-label">Espace medecin</span>
@@ -30,7 +34,7 @@ String error = (String) request.getAttribute("error");
                 <div class="form-grid">
                     <div class="full-width">
                         <label for="patientId">Patient</label>
-                        <select id="patientId" name="patientId" required>
+                        <select id="patientId" name="patientId">
                             <option value="">Selectionner un patient</option>
                             <% if (patients != null) { for (Patient patient : patients) { %>
                                 <option value="<%= patient.getId() %>" <%= selectedPatientId.equals(String.valueOf(patient.getId())) ? "selected" : "" %>><%= patient.getPrenom() %> <%= patient.getNom() %></option>
@@ -39,17 +43,20 @@ String error = (String) request.getAttribute("error");
                     </div>
                     <div>
                         <label for="batiment">Batiment</label>
-                        <input id="batiment" name="batiment" maxlength="100" required>
+                        <select id="batiment" name="batimentId" disabled>
+                            <option value="">Chargement des batiments...</option>
+                        </select>
+                        <small id="building-status" role="status"></small>
                     </div>
                 </div>
             </section>
             <section class="form-section">
                 <h2>Constantes vitales</h2>
                 <div class="form-grid">
-                    <div><label for="tension">Tension (mmHg)</label><input id="tension" name="tension" type="number" min="30" max="300" required></div>
-                    <div><label for="bpm">Frequence cardiaque (bpm)</label><input id="bpm" name="bpm" type="number" min="20" max="250" required></div>
-                    <div><label for="poids">Poids (kg)</label><input id="poids" name="poids" type="number" min="1" max="500" step="0.01" required></div>
-                    <div><label for="temperature">Temperature (°C)</label><input id="temperature" name="temperature" type="number" min="30" max="45" step="0.1" required></div>
+                    <div><label for="tension">Tension (mmHg)</label><input id="tension" name="tension" type="number"></div>
+                    <div><label for="bpm">Frequence cardiaque (bpm)</label><input id="bpm" name="bpm" type="number"></div>
+                    <div><label for="poids">Poids (kg)</label><input id="poids" name="poids" type="number" step="any"></div>
+                    <div><label for="temperature">Temperature (°C)</label><input id="temperature" name="temperature" type="number" step="any"></div>
                 </div>
             </section>
             <section class="form-section prescription-editor">
@@ -57,7 +64,8 @@ String error = (String) request.getAttribute("error");
                     <div><p class="eyebrow">OPTIONNELLE</p><h2>Ordonnance</h2></div>
                     <button class="button button-small" type="button" id="add-medication">+ Ajouter un medicament</button>
                 </div>
-                <p class="muted">Sans medicament ajoute, la consultation sera enregistree sans ordonnance.</p>
+                <p class="muted">Sans medicament ajoute, la consultation sera enregistree sans ordonnance. <a href="<%= request.getContextPath() %>/medicaments">Gerer le catalogue</a></p>
+                <small id="medication-status" role="status"></small>
                 <div id="medication-list" class="medication-list" aria-live="polite"></div>
                 <input type="hidden" name="ordonnanceJson" id="ordonnanceJson" value="[]">
             </section>
@@ -72,21 +80,67 @@ String error = (String) request.getAttribute("error");
             <legend>Medicament</legend>
             <button class="icon-button remove-medication" type="button" aria-label="Retirer ce medicament" title="Retirer">×</button>
             <div class="medication-fields">
-                <div class="medication-name"><label>Nom du medicament</label><input data-field="medicament" maxlength="150" autocomplete="off"></div>
-                <div><label>Matin</label><input data-field="doseMatin" type="number" min="0" max="99.99" step="0.25" value="0"></div>
-                <div><label>Midi</label><input data-field="doseMidi" type="number" min="0" max="99.99" step="0.25" value="0"></div>
-                <div><label>Soir</label><input data-field="doseSoir" type="number" min="0" max="99.99" step="0.25" value="0"></div>
-                <div><label>Duree (jours)</label><input data-field="dureeJours" type="number" min="1" max="365" value="1"></div>
-                <div class="medication-name"><label>Instructions</label><input data-field="instructions" maxlength="255" placeholder="Ex. apres le repas"></div>
+                <div class="medication-name"><label>Medicament<select data-field="medicamentId"><option value="">Selectionner un medicament</option></select></label></div>
+                <div><label>Matin<input data-field="doseMatin" type="number" step="any" value="0"></label></div>
+                <div><label>Midi<input data-field="doseMidi" type="number" step="any" value="0"></label></div>
+                <div><label>Soir<input data-field="doseSoir" type="number" step="any" value="0"></label></div>
+                <div><label>Duree (jours)<input data-field="dureeJours" type="number" value="1"></label></div>
+                <div class="medication-name"><label>Instructions<input data-field="instructions" maxlength="255" placeholder="Ex. apres le repas"></label></div>
             </div>
         </fieldset>
     </template>
     <script>
+        const contextPath = '<%= request.getContextPath() %>';
         const medicationList = document.getElementById('medication-list');
         const medicationTemplate = document.getElementById('medication-template');
-        document.getElementById('add-medication').addEventListener('click', () => {
-            medicationList.append(medicationTemplate.content.cloneNode(true));
-        });
+        const addMedicationButton = document.getElementById('add-medication');
+        const buildingSelect = document.getElementById('batiment');
+        let medicationCatalog = [];
+
+        async function fetchReference(url) {
+            const response = await fetch(contextPath + url, { credentials: 'same-origin' });
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            return response.json();
+        }
+
+        function addMedicationRow() {
+            const row = medicationTemplate.content.cloneNode(true);
+            const select = row.querySelector('[data-field="medicamentId"]');
+            medicationCatalog.forEach(medicament => {
+                const option = document.createElement('option');
+                option.value = medicament.id;
+                option.textContent = medicament.libelle;
+                option.title = medicament.description || medicament.libelle;
+                select.append(option);
+            });
+            medicationList.append(row);
+        }
+
+        async function loadReferences() {
+            try {
+                const batiments = await fetchReference('/api/batiments');
+                buildingSelect.replaceChildren(new Option('Selectionner un batiment', ''));
+                batiments.forEach(batiment => buildingSelect.add(new Option(batiment.nom, batiment.id)));
+                buildingSelect.disabled = false;
+            } catch (error) {
+                document.getElementById('building-status').textContent = 'Impossible de charger les batiments.';
+            }
+
+            try {
+                medicationCatalog = await fetchReference('/api/medicaments');
+                addMedicationButton.disabled = false;
+                if (medicationCatalog.length === 0) {
+                    addMedicationButton.disabled = true;
+                    document.getElementById('medication-status').textContent = 'Ajoutez d’abord un medicament au catalogue.';
+                }
+            } catch (error) {
+                addMedicationButton.disabled = true;
+                document.getElementById('medication-status').textContent = 'Impossible de charger les medicaments.';
+            }
+        }
+
+        addMedicationButton.disabled = true;
+        addMedicationButton.addEventListener('click', addMedicationRow);
         medicationList.addEventListener('click', event => {
             if (event.target.closest('.remove-medication')) {
                 event.target.closest('.medication-row').remove();
@@ -95,12 +149,15 @@ String error = (String) request.getAttribute("error");
         document.getElementById('consultation-form').addEventListener('submit', () => {
             const medicaments = [...medicationList.querySelectorAll('.medication-row')]
                 .map(row => Object.fromEntries([...row.querySelectorAll('[data-field]')]
-                    .map(input => [input.dataset.field, input.type === 'number'
+                    .map(input => [input.dataset.field, input.type === 'number' || input.dataset.field === 'medicamentId'
                         ? Number(input.value || 0)
                         : input.value.trim()])))
-                .filter(medicament => medicament.medicament !== '');
+                .filter(medicament => medicament.medicamentId > 0);
             document.getElementById('ordonnanceJson').value = JSON.stringify(medicaments);
         });
+        loadReferences();
     </script>
+        </div>
+    </div>
 </body>
 </html>

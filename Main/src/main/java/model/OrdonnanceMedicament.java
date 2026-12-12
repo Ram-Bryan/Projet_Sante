@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 
 public class OrdonnanceMedicament {
 
+    private int medicamentId;
     private String medicament;
     private BigDecimal doseMatin = BigDecimal.ZERO;
     private BigDecimal doseMidi = BigDecimal.ZERO;
@@ -11,6 +12,8 @@ public class OrdonnanceMedicament {
     private int dureeJours;
     private String instructions;
 
+    public int getMedicamentId() { return medicamentId; }
+    public void setMedicamentId(int medicamentId) { this.medicamentId = medicamentId; }
     public String getMedicament() { return medicament; }
     public void setMedicament(String medicament) { this.medicament = medicament; }
     public BigDecimal getDoseMatin() { return doseMatin; }

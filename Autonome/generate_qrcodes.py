@@ -2,7 +2,7 @@
 """
 Script autonome :
   1. Appelle l'API getAll() des patients (HTTP GET)
-  2. Pour chaque patient, genere un QR code (si absent)
+  2. Pour chaque patient, (re)genere un QR code
   3. Le stocke dans /usr/local/cdn/patient/{id}/qrcode/{id}-qrcode.jpeg
 
 Configuration chargee depuis un fichier .env (python-dotenv).
@@ -74,6 +74,7 @@ def generate_qr(content: str, out_path: Path) -> None:
     qr.add_data(content)
     qr.make(fit=True)
     img = qr.make_image(fill_color="black", back_color="white")
+    # img.save ecrase automatiquement le fichier s'il existe deja
     img.save(out_path, format="JPEG", quality=90)
 
 
@@ -102,7 +103,7 @@ def main():
 
     print(f"[API] {len(patients)} patient(s) recupere(s)\n")
 
-    created, skipped, errors = 0, 0, 0
+    created, updated, errors = 0, 0, 0
 
     for p in patients:
         pid = p.get("id")
@@ -112,28 +113,28 @@ def main():
             continue
 
         qr_path = build_qr_path(cfg["cdn_root"], pid)
-
-        # --- dejà present → on saute
-        if qr_path.exists():
-            print(f"[SKIP] {pid} → {qr_path} existe dejà")
-            skipped += 1
-            continue
+        existed = qr_path.exists()
 
         # --- contenu encode dans le QR code
         content = cfg["web_url_tpl"].replace("{id}", str(pid))
 
         try:
+            # generate_qr ecrase toujours le fichier existant
             generate_qr(content, qr_path)
-            print(f"[OK]   {pid} → {qr_path}  ({content})")
-            created += 1
+            if existed:
+                print(f"[UPD]  {pid} → {qr_path}  (ecrase, {content})")
+                updated += 1
+            else:
+                print(f"[OK]   {pid} → {qr_path}  ({content})")
+                created += 1
         except Exception as e:
             print(f"[ERR]  {pid} → {e}")
             errors += 1
 
     print("\n=== Resume ===")
-    print(f"  crees   : {created}")
-    print(f"  ignores : {skipped}")
-    print(f"  erreurs : {errors}")
+    print(f"  crees     : {created}")
+    print(f"  ecrases   : {updated}")
+    print(f"  erreurs   : {errors}")
 
 
 if __name__ == "__main__":

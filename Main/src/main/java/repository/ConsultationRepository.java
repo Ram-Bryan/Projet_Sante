@@ -3,7 +3,6 @@ package repository;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
 import java.sql.Timestamp;
-import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -29,7 +28,7 @@ public class ConsultationRepository {
     private JdbcTemplate jdbcTemplate;
 
     public List<Consultation> findByPatientId(long patientId) {
-        String sql = "SELECT c.id, c.patient_id, c.medecin_id, c.date_consultation, c.tension, c.poids, "
+        String sql = "SELECT c.id, c.patient_id, c.medecin_id, c.batiment_id, c.date_consultation, c.tension, c.poids, "
                 + "c.temperature, c.bpm, b.nom AS batiment, CONCAT(m.prenom, ' ', m.nom) AS medecin_nom, "
                 + "o.id AS ordonnance_id, o.date_ordonnance, om.medicament_id, med.libelle AS medicament, "
                 + "om.dose_matin, om.dose_midi, om.dose_soir, om.duree_jours, om.instructions "
@@ -51,6 +50,7 @@ public class ConsultationRepository {
                     consultation.setId(consultationId);
                     consultation.setPatientId(rs.getLong("patient_id"));
                     consultation.setMedecinId(rs.getLong("medecin_id"));
+                    consultation.setBatimentId(rs.getInt("batiment_id"));
                     consultation.setMedecinNom(rs.getString("medecin_nom"));
                     consultation.setBatiment(rs.getString("batiment"));
                     Timestamp date = rs.getTimestamp("date_consultation");
@@ -90,7 +90,6 @@ public class ConsultationRepository {
     }
 
     public long create(Consultation consultation, long medecinId) {
-        int batimentId = findOrCreateBatiment(consultation.getBatiment());
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbcTemplate.update(connection -> {
             PreparedStatement statement = connection.prepareStatement(
@@ -98,7 +97,7 @@ public class ConsultationRepository {
                             + "VALUES (?, ?, ?, ?, ?, ?, ?)", Statement.RETURN_GENERATED_KEYS);
             statement.setLong(1, consultation.getPatientId());
             statement.setLong(2, medecinId);
-            statement.setInt(3, batimentId);
+            statement.setInt(3, consultation.getBatimentId());
             statement.setShort(4, consultation.getTension());
             statement.setBigDecimal(5, consultation.getPoids());
             statement.setBigDecimal(6, consultation.getTemperature());
@@ -120,13 +119,12 @@ public class ConsultationRepository {
     }
 
     public void addMedicament(long ordonnanceId, OrdonnanceMedicament medicament) {
-        int medicamentId = findOrCreateMedicament(medicament.getMedicament());
         jdbcTemplate.update(connection -> {
             PreparedStatement statement = connection.prepareStatement(
                     "INSERT INTO ordonnance_medicament (ordonnance_id, medicament_id, dose_matin, dose_midi, "
                             + "dose_soir, duree_jours, instructions) VALUES (?, ?, ?, ?, ?, ?, ?)");
             statement.setLong(1, ordonnanceId);
-            statement.setInt(2, medicamentId);
+            statement.setInt(2, medicament.getMedicamentId());
             statement.setBigDecimal(3, medicament.getDoseMatin());
             statement.setBigDecimal(4, medicament.getDoseMidi());
             statement.setBigDecimal(5, medicament.getDoseSoir());
@@ -136,27 +134,4 @@ public class ConsultationRepository {
         });
     }
 
-    private int findOrCreateBatiment(String nom) {
-        KeyHolder keyHolder = new GeneratedKeyHolder();
-        jdbcTemplate.update(connection -> {
-            PreparedStatement statement = connection.prepareStatement(
-                    "INSERT INTO batiment (nom) VALUES (?) ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id)",
-                    Statement.RETURN_GENERATED_KEYS);
-            statement.setString(1, nom);
-            return statement;
-        }, keyHolder);
-        return keyHolder.getKey().intValue();
-    }
-
-    private int findOrCreateMedicament(String libelle) {
-        KeyHolder keyHolder = new GeneratedKeyHolder();
-        jdbcTemplate.update(connection -> {
-            PreparedStatement statement = connection.prepareStatement(
-                    "INSERT INTO medicament (libelle) VALUES (?) ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id)",
-                    Statement.RETURN_GENERATED_KEYS);
-            statement.setString(1, libelle);
-            return statement;
-        }, keyHolder);
-        return keyHolder.getKey().intValue();
-    }
 }

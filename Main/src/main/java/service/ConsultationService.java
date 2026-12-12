@@ -2,7 +2,9 @@ package service;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -12,9 +14,12 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import model.Consultation;
+import model.Medicament;
 import model.OrdonnanceMedicament;
+import repository.BatimentRepository;
 import repository.ConsultationRepository;
 import repository.MedecinRepository;
+import repository.MedicamentRepository;
 import repository.PatientRepository;
 
 @Service
@@ -30,6 +35,12 @@ public class ConsultationService {
 
     @Autowired
     private PatientRepository patientRepository;
+
+    @Autowired
+    private BatimentRepository batimentRepository;
+
+    @Autowired
+    private MedicamentRepository medicamentRepository;
 
     public List<Consultation> findByPatientId(long patientId) {
         return consultationRepository.findByPatientId(patientId);
@@ -47,8 +58,12 @@ public class ConsultationService {
         validateConsultation(consultation);
 
         List<OrdonnanceMedicament> medicaments = parseMedicaments(ordonnanceJson);
+        Set<Integer> medicamentIds = new HashSet<>();
         for (OrdonnanceMedicament medicament : medicaments) {
             validateMedicament(medicament);
+            if (!medicamentIds.add(medicament.getMedicamentId())) {
+                throw new IllegalArgumentException("Un medicament ne peut apparaître qu'une fois par ordonnance.");
+            }
         }
 
         long consultationId = consultationRepository.create(consultation, medecinId);
@@ -75,15 +90,13 @@ public class ConsultationService {
     }
 
     private void validateConsultation(Consultation consultation) {
-        consultation.setBatiment(consultation.getBatiment() == null ? "" : consultation.getBatiment().trim());
-        if (consultation.getBatiment().isEmpty() || consultation.getBatiment().length() > 100) {
-            throw new IllegalArgumentException("Veuillez saisir un batiment (100 caracteres maximum).");
+        if (consultation.getBatimentId() <= 0 || !batimentRepository.exists(consultation.getBatimentId())) {
+            throw new IllegalArgumentException("Veuillez selectionner un batiment existant.");
         }
-        if (consultation.getTension() < 30 || consultation.getTension() > 300
-                || consultation.getBpm() < 20 || consultation.getBpm() > 250
-                || !within(consultation.getPoids(), "1", "500")
-                || !within(consultation.getTemperature(), "30", "45")) {
-            throw new IllegalArgumentException("Verifiez les valeurs des constantes vitales.");
+        if (consultation.getTension() == null || consultation.getBpm() == null
+                || !fitsColumn(consultation.getPoids(), "999.99")
+                || !fitsColumn(consultation.getTemperature(), "999.9")) {
+            throw new IllegalArgumentException("Saisissez des valeurs numeriques compatibles avec les colonnes du dossier.");
         }
     }
 
@@ -91,13 +104,14 @@ public class ConsultationService {
         if (medicament == null) {
             throw new IllegalArgumentException("Une ligne de medicament est invalide.");
         }
-        medicament.setMedicament(medicament.getMedicament() == null ? "" : medicament.getMedicament().trim());
         medicament.setInstructions(medicament.getInstructions() == null ? "" : medicament.getInstructions().trim());
-        if (medicament.getMedicament().isEmpty() || medicament.getMedicament().length() > 150
-                || medicament.getDureeJours() < 1 || medicament.getDureeJours() > 365
+        Medicament reference = medicament.getMedicamentId() <= 0 ? null
+                : medicamentRepository.findById(medicament.getMedicamentId());
+        if (reference == null || medicament.getDureeJours() < 1 || medicament.getDureeJours() > 365
                 || medicament.getInstructions().length() > 255) {
-            throw new IllegalArgumentException("Verifiez le nom du medicament, la duree et les instructions.");
+            throw new IllegalArgumentException("Selectionnez un medicament et verifiez sa duree et ses instructions.");
         }
+        medicament.setMedicament(reference.getLibelle());
         BigDecimal matin = safe(medicament.getDoseMatin());
         BigDecimal midi = safe(medicament.getDoseMidi());
         BigDecimal soir = safe(medicament.getDoseSoir());
@@ -110,9 +124,8 @@ public class ConsultationService {
         medicament.setDoseSoir(soir);
     }
 
-    private boolean within(BigDecimal value, String min, String max) {
-        return value != null && value.compareTo(new BigDecimal(min)) >= 0
-                && value.compareTo(new BigDecimal(max)) <= 0;
+    private boolean fitsColumn(BigDecimal value, String maximumAbsoluteValue) {
+        return value != null && value.abs().compareTo(new BigDecimal(maximumAbsoluteValue)) <= 0;
     }
 
     private BigDecimal safe(BigDecimal value) {

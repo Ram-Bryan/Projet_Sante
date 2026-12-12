@@ -37,10 +37,11 @@ public class ConsultationController {
 
     @Auth(roles = { "medecin" })
     @UrlMapping(url = "/consultations/new", method = "GET")
-    public ModelView createForm(String patientId) {
+    public ModelView createForm(String patientId, MySession session) {
         ModelView modelView = new ModelView("consultation-form");
         modelView.addAttribute("patients", patientService.findAll());
         modelView.addAttribute("patientId", patientId == null ? "" : patientId);
+        modelView.addAttribute("role", session.getSession("auth-role", String.class));
         return modelView;
     }
 
@@ -56,6 +57,7 @@ public class ConsultationController {
             modelView.addAttribute("patients", patientService.findAll());
             modelView.addAttribute("patientId", consultation == null ? "" : consultation.getPatientId());
             modelView.addAttribute("consultation", consultation);
+            modelView.addAttribute("role", "medecin");
             modelView.addAttribute("error", exception.getMessage());
             return modelView;
         }

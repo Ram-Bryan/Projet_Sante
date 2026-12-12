@@ -8,9 +8,9 @@ import mg.itu.model.ModelView;
 import mg.itu.model.MySession;
 import model.Patient;
 import model.Role;
-import model.Sexe;
 import model.Utilisateur;
 import service.AuthenticationService;
+import service.MedicamentService;
 import service.PatientService;
 import service.QrCodeService;
 
@@ -22,6 +22,9 @@ public class LoginController {
 
     @Autowired
     private PatientService patientService;
+
+    @Autowired
+    private MedicamentService medicamentService;
 
     @Autowired
     private QrCodeService qrCodeService;
@@ -47,12 +50,7 @@ public class LoginController {
         session.addSession("auth-role", role.getLibelle());
 
         if ("admin".equals(role.getLibelle())) {
-            ModelView modelView = new ModelView("patients");
-            modelView.addAttribute("patients", patientService.findAll());
-            modelView.addAttribute("utilisateurs", patientService.findAllUtilisateurs());
-            modelView.addAttribute("sexes", patientService.findAllSexes());
-            modelView.addAttribute("role", role.getLibelle());
-            return modelView;
+            return homeView(role.getLibelle());
         }
         if ("patient".equals(role.getLibelle())) {
             Patient patient = patientService.findByUtilisateurId(utilisateur.getId());
@@ -65,22 +63,17 @@ public class LoginController {
             return modelView;
         }
         if ("medecin".equals(role.getLibelle())) {
-            ModelView modelView = new ModelView("patients");
-            modelView.addAttribute("patients", patientService.findAll());
-            modelView.addAttribute("utilisateurs", patientService.findAllUtilisateurs());
-            modelView.addAttribute("sexes", patientService.findAllSexes());
-            modelView.addAttribute("role", role.getLibelle());
-            return modelView;
-        }
-        if ("medecin".equals(role.getLibelle())) {
-            ModelView modelView = new ModelView("patients");
-            modelView.addAttribute("patients", patientService.findAll());
-            modelView.addAttribute("utilisateurs", patientService.findAllUtilisateurs());
-            modelView.addAttribute("sexes", patientService.findAllSexes());
-            modelView.addAttribute("role", role.getLibelle());
-            return modelView;
+            return homeView(role.getLibelle());
         }
         return new ModelView("login");
+    }
+
+    private ModelView homeView(String role) {
+        ModelView modelView = new ModelView("home");
+        modelView.addAttribute("role", role);
+        modelView.addAttribute("patientCount", patientService.findAll().size());
+        modelView.addAttribute("medicationCount", medicamentService.findAll().size());
+        return modelView;
     }
 
     @UrlMapping(url = "/logout", method = "POST")

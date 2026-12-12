@@ -1,3 +1,4 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="model.Medecin,model.Utilisateur" %>
 <%
 Medecin medecin = (Medecin) request.getAttribute("medecin");
@@ -13,6 +14,9 @@ String error = (String) request.getAttribute("error");
     <link rel="stylesheet" href="<%= request.getContextPath() %>/css/health.css">
 </head>
 <body>
+    <div class="application-shell">
+        <jsp:include page="./sidebar.jsp" />
+        <div class="application-content">
     <header class="topbar">
         <a class="brand" href="<%= request.getContextPath() %>/patients"><span class="brand-mark">+</span> Sante</a>
         <div class="topbar-actions"><span class="role-label">Administration</span>
@@ -33,5 +37,7 @@ String error = (String) request.getAttribute("error");
             <div class="form-actions"><a class="button" href="<%= request.getContextPath() %>/patients">Annuler</a><button class="button button-primary" type="submit">Creer le compte</button></div>
         </form>
     </main>
+        </div>
+    </div>
 </body>
 </html>

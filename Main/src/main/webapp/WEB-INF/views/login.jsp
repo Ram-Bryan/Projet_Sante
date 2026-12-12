@@ -1,3 +1,4 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -35,6 +36,7 @@
                 <p>Comptes de demonstration</p>
                 <span><strong>Admin :</strong> admin@gmail.com / admin123</span>
                 <span><strong>Patient :</strong> jean@gmail.com / jean123</span>
+                <span><strong>Medecin :</strong> rakoto@gmail.com / rakoto123</span>
             </div>
         </section>
     </main>

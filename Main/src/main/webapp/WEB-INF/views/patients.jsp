@@ -1,3 +1,4 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="java.util.List,model.Patient,model.Utilisateur,model.Sexe" %>
 <%
     String message = (String) request.getAttribute("message");
@@ -16,6 +17,9 @@
     <link rel="stylesheet" href="<%= request.getContextPath() %>/css/health.css">
 </head>
 <body>
+    <div class="application-shell">
+        <jsp:include page="./sidebar.jsp" />
+        <div class="application-content">
     <header class="topbar">
         <a class="brand" href="<%= request.getContextPath() %>/patients"><span class="brand-mark">+</span> Sante</a>
         <div class="topbar-actions"><span class="role-label"><%= admin ? "Administration" : "Espace medecin" %></span>
@@ -27,6 +31,8 @@
             <div><p class="eyebrow"><%= admin ? "GESTION DES DOSSIERS" : "SUIVI MEDICAL" %></p><h1><%= admin ? "Patients" : "Choisir un patient" %></h1></div>
             <% if (admin) { %>
                 <div class="row-actions"><a class="button" href="<%= request.getContextPath() %>/medecins/new">+ Nouveau medecin</a><a class="button button-primary" href="<%= request.getContextPath() %>/patients/new">+ Nouveau patient</a></div>
+            <% } else { %>
+                <a class="button button-primary" href="<%= request.getContextPath() %>/consultations/new">+ Nouvelle consultation</a>
             <% } %>
         </div>
         <% if (message != null) { %><p class="notice"><%= message %></p><% } %>
@@ -68,5 +74,7 @@
         </section>
         <p class="record-count"><%= patients == null ? 0 : patients.size() %> dossier(s)</p>
     </main>
+        </div>
+    </div>
 </body>
 </html>

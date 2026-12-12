@@ -1,9 +1,11 @@
-<%@ page import="java.util.List,model.Consultation,model.OrdonnanceMedicament,model.Patient,model.Utilisateur,model.Sexe" %>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page import="java.util.List,model.Consultation,model.OrdonnanceMedicament,model.Patient,model.Utilisateur,model.Sexe,util.HtmlEscaper" %>
 <%
 Patient patient = (Patient) request.getAttribute("patient");
 Utilisateur utilisateur = (Utilisateur) request.getAttribute("utilisateur");
 Sexe sexe = (Sexe) request.getAttribute("sexe");
 String role = (String) request.getAttribute("role");
+boolean staff = "admin".equals(role) || "medecin".equals(role);
 List<Consultation> consultations = (List<Consultation>) request.getAttribute("consultations");
 String message = (String) request.getAttribute("message");
 %>
@@ -16,9 +18,12 @@ String message = (String) request.getAttribute("message");
     <link rel="stylesheet" href="<%= request.getContextPath() %>/css/health.css">
 </head>
 <body>
+    <div class="application-shell <%= staff ? "" : "patient-shell" %>">
+        <% if (staff) { %><jsp:include page="./sidebar.jsp" /><% } %>
+        <div class="application-content">
     <header class="topbar">
         <a class="brand" href="<%= request.getContextPath() %>/patients"><span class="brand-mark">+</span> Sante</a>
-        <div class="topbar-actions"><span class="role-label"><%= "admin".equals(role) ? "Administration" : "Espace patient" %></span>
+        <div class="topbar-actions"><span class="role-label"><%= "admin".equals(role) ? "Administration" : "medecin".equals(role) ? "Espace medecin" : "Espace patient" %></span>
             <form action="<%= request.getContextPath() %>/logout" method="post"><button class="button button-quiet" type="submit">Deconnexion</button></form>
         </div>
     </header>
@@ -72,9 +77,9 @@ String message = (String) request.getAttribute("message");
                                         <ul class="prescription-list">
                                             <% for (OrdonnanceMedicament medicament : consultation.getOrdonnance().getMedicaments()) { %>
                                                 <li>
-                                                    <strong><%= medicament.getMedicament() %></strong>
+                                                    <strong><%= HtmlEscaper.escape(medicament.getMedicament()) %></strong>
                                                     <span>Matin <%= medicament.getDoseMatin() %> · Midi <%= medicament.getDoseMidi() %> · Soir <%= medicament.getDoseSoir() %></span>
-                                                    <small><%= medicament.getDureeJours() %> jour(s)<%= medicament.getInstructions() == null || medicament.getInstructions().isBlank() ? "" : " · " + medicament.getInstructions() %></small>
+                                                    <small><%= medicament.getDureeJours() %> jour(s)<%= medicament.getInstructions() == null || medicament.getInstructions().isBlank() ? "" : " · " + HtmlEscaper.escape(medicament.getInstructions()) %></small>
                                                 </li>
                                             <% } %>
                                         </ul>
@@ -90,5 +95,7 @@ String message = (String) request.getAttribute("message");
         <% } %>
         <% if ("admin".equals(role) || "medecin".equals(role)) { %><p><a class="back-link" href="<%= request.getContextPath() %>/patients">Retour aux patients</a></p><% } %>
     </main>
+        </div>
+    </div>
 </body>
 </html>
