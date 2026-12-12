@@ -20,8 +20,8 @@ public class PatientEventPublisher {
     }
 
     /**
-     * Publie l'ID du patient nouvellement créé.
-     * Le consumer Python générera le QR code.
+     * Publie l'ID du patient nouvellement cree.
+     * Le consumer Python generera le QR code.
      */
     public void publishPatientCreated(long patientId) {
         // On envoie juste l'ID sous forme de string

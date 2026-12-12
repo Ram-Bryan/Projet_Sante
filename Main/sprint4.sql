@@ -7,13 +7,12 @@ CREATE TABLE batiment (
     nom VARCHAR(100) NOT NULL UNIQUE
 );
 
--- Profil médecin : même modèle que patient (un médecin a toujours un compte)
+-- Profil medecin : meme modele que patient (un medecin a toujours un compte)
 CREATE TABLE medecin (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     utilisateur_id BIGINT NOT NULL UNIQUE,
     nom VARCHAR(100) NOT NULL,
     prenom VARCHAR(100) NOT NULL,
-    specialite VARCHAR(100),
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     CONSTRAINT fk_medecin_utilisateur
@@ -27,8 +26,7 @@ CREATE TABLE consultation (
     medecin_id BIGINT NOT NULL,
     batiment_id INT NOT NULL,
     date_consultation DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    tension_systolique SMALLINT NOT NULL,
-    tension_diastolique SMALLINT NOT NULL,
+    tension SMALLINT NOT NULL,
     poids DECIMAL(5,2) NOT NULL,          -- kg
     temperature DECIMAL(4,1) NOT NULL,    -- °C
     bpm SMALLINT NOT NULL,
@@ -50,8 +48,7 @@ CREATE TABLE consultation (
 CREATE TABLE medicament (
     id INT AUTO_INCREMENT PRIMARY KEY,
     libelle VARCHAR(150) NOT NULL UNIQUE,
-    description TEXT,
-    unite VARCHAR(30) NOT NULL DEFAULT 'comprimé'   -- comprimé, ml, sachet...
+    description TEXT
 );
 
 -- Une ordonnance par consultation (retire UNIQUE si plusieurs sont possibles)
@@ -73,7 +70,7 @@ CREATE TABLE ordonnance_medicament (
     dose_midi  DECIMAL(4,2) NOT NULL DEFAULT 0,
     dose_soir  DECIMAL(4,2) NOT NULL DEFAULT 0,
     duree_jours SMALLINT NOT NULL,
-    instructions VARCHAR(255),            -- ex : "après le repas"
+    instructions VARCHAR(255),            -- ex : "apres le repas"
 
     UNIQUE KEY uk_ordonnance_medicament (ordonnance_id, medicament_id),
     CONSTRAINT chk_dose_positive CHECK (dose_matin + dose_midi + dose_soir > 0),
@@ -86,3 +83,45 @@ CREATE TABLE ordonnance_medicament (
         FOREIGN KEY (medicament_id) REFERENCES medicament(id)
         ON UPDATE CASCADE ON DELETE RESTRICT
 );
+
+INSERT INTO batiment (nom) VALUES
+('Batiment A - Medecine generale'),
+('Batiment B - Pediatrie'),
+('Batiment C - Cardiologie'),
+('Batiment D - Urgences'),
+('Batiment E - Maternite');
+
+/*rakoto123,....*/
+INSERT INTO utilisateur (email, mdp, role_id) VALUES
+('rakoto@gmail.com',   '$2a$12$Dv/1DGP6dV6QSbtl3gQQqOa9R97n7lmLqNzgb.bFL4iNzi.FYqWx.', (SELECT id FROM role WHERE libelle = 'medecin')),
+('rasoa@gmail.com',    '$2a$12$tVH2WDSkyTofEDgilTo/meYiAmTDCIZwuu8gqLd8vJSqc1vx.TK3.', (SELECT id FROM role WHERE libelle = 'medecin')),
+('andria@gmail.com',   '$2a$12$e0GZbXRIu5nPj.7OG3T/A.YANw3ybpDd3jhHDrJB4M0gr/Yfb2HWi'
+, (SELECT id FROM role WHERE libelle = 'medecin')),
+('randria@gmail.com',  '$2a$12$s2oaacLMHwfLv0kLi5q9HOlTm3/2DgiTg5bywZjeg7yTRwD25/v.W'
+, (SELECT id FROM role WHERE libelle = 'medecin')),
+('ravelo@gmail.com',   '$2a$12$k2UNy0yaIvH6gywkSKYC9ew7ymi1rzFd.APmZ6HwJhsmkOSQWCdPW'
+, (SELECT id FROM role WHERE libelle = 'medecin'));
+
+INSERT INTO medecin (utilisateur_id, nom, prenom) VALUES
+(7,  'Rakoto',  'Hery'),
+(8,  'Rasoa',   'Voahangy'),
+(9,  'Andria',  'Miora'),
+(10, 'Randria', 'Tiana'),
+(11, 'Ravelo',  'Feno');
+
+INSERT INTO medicament (libelle, description) VALUES
+('Paracetamol 500 mg',      'Antalgique et antipyretique, 1 comprime par prise, max 3 g/jour'),
+('Ibuprofene 400 mg',       'Anti-inflammatoire non steroïdien, à prendre pendant les repas'),
+('Amoxicilline 1 g',        'Antibiotique de la famille des penicillines, traitement 7 jours'),
+('Omeprazole 20 mg',        'Inhibiteur de la pompe à protons, 1 gelule le matin à jeun'),
+('Metformine 500 mg',       'Antidiabetique oral, à prendre au cours des repas'),
+('Amlodipine 5 mg',         'Antihypertenseur (inhibiteur calcique), 1 comprime par jour'),
+('Salbutamol spray',        'Bronchodilatateur, 1 à 2 bouffees en cas de crise d''asthme'),
+('Aspirine 100 mg',         'Antiagregant plaquettaire, 1 comprime par jour'),
+('Fer + acide folique',     'Supplement pour anemie ferriprive, 1 comprime par jour'),
+('Vitamine D3 1000 UI',     'Supplement en vitamine D, 1 goutte par jour'),
+('Cetirizine 10 mg',        'Antihistaminique, 1 comprime le soir en cas d''allergie'),
+('Smecta sachet',           'Antidiarrheique, 1 sachet 3 fois par jour dans un peu d''eau'),
+('Doliprane 1000 mg',       'Antalgique, 1 comprime jusqu''à 3 fois par jour'),
+('Loratadine 10 mg',        'Antihistaminique non sedatif, 1 comprime par jour'),
+('Azithromycine 500 mg',    'Antibiotique macrolide, 1 comprime par jour pendant 3 jours');

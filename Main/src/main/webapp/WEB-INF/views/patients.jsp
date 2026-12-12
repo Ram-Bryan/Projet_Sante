@@ -3,7 +3,9 @@
     String message = (String) request.getAttribute("message");
     List<Patient> patients = (List<Patient>) request.getAttribute("patients");
     List<Utilisateur> utilisateurs = (List<Utilisateur>) request.getAttribute("utilisateurs");
-    List<Sexe> sexes = (List<Sexe>) request.getAttribute("sexes");   
+    List<Sexe> sexes = (List<Sexe>) request.getAttribute("sexes");
+    String role = (String) request.getAttribute("role");
+    boolean admin = role == null || "admin".equals(role);
 %>
 <!DOCTYPE html>
 <html lang="fr">
@@ -16,14 +18,16 @@
 <body>
     <header class="topbar">
         <a class="brand" href="<%= request.getContextPath() %>/patients"><span class="brand-mark">+</span> Sante</a>
-        <div class="topbar-actions"><span class="role-label">Administration</span>
+        <div class="topbar-actions"><span class="role-label"><%= admin ? "Administration" : "Espace medecin" %></span>
             <form action="<%= request.getContextPath() %>/logout" method="post"><button class="button button-quiet" type="submit">Deconnexion</button></form>
         </div>
     </header>
     <main class="content-shell">
         <div class="page-heading">
-            <div><p class="eyebrow">GESTION DES DOSSIERS</p><h1>Patients</h1></div>
-            <a class="button button-primary" href="<%= request.getContextPath() %>/patients/new">+ Nouveau patient</a>
+            <div><p class="eyebrow"><%= admin ? "GESTION DES DOSSIERS" : "SUIVI MEDICAL" %></p><h1><%= admin ? "Patients" : "Choisir un patient" %></h1></div>
+            <% if (admin) { %>
+                <div class="row-actions"><a class="button" href="<%= request.getContextPath() %>/medecins/new">+ Nouveau medecin</a><a class="button button-primary" href="<%= request.getContextPath() %>/patients/new">+ Nouveau patient</a></div>
+            <% } %>
         </div>
         <% if (message != null) { %><p class="notice"><%= message %></p><% } %>
         <section class="table-wrap" aria-label="Liste des patients">
@@ -48,12 +52,14 @@
                         <td><%= utilisateur == null ? "" : utilisateur.getEmail() %></td>
                         <td><%= patient.getTelephone() == null ? "" : patient.getTelephone() %></td>
                         <td class="row-actions">
-                            <a class="button button-small" href="<%= request.getContextPath() %>/patients?id=<%= patient.getId() %>">Voir</a>
-                            <a class="button button-small" href="<%= request.getContextPath() %>/patients/edit?id=<%= patient.getId() %>">Modifier</a>
-                            <form action="<%= request.getContextPath() %>/patients/delete" method="post" onsubmit="return confirm('Supprimer ce patient et son compte ?');">
-                                <input type="hidden" name="id" value="<%= patient.getId() %>">
-                                <button class="button button-small button-danger" type="submit">Supprimer</button>
-                            </form>
+                            <a class="button button-small" href="<%= request.getContextPath() %>/patients?id=<%= patient.getId() %>"><%= admin ? "Voir" : "Ouvrir le dossier" %></a>
+                            <% if (admin) { %>
+                                <a class="button button-small" href="<%= request.getContextPath() %>/patients/edit?id=<%= patient.getId() %>">Modifier</a>
+                                <form action="<%= request.getContextPath() %>/patients/delete" method="post" onsubmit="return confirm('Supprimer ce patient et son compte ?');">
+                                    <input type="hidden" name="id" value="<%= patient.getId() %>">
+                                    <button class="button button-small button-danger" type="submit">Supprimer</button>
+                                </form>
+                            <% } %>
                         </td>
                     </tr>
                 <% } } %>

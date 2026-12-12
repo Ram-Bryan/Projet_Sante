@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
 Consumer RabbitMQ :
-  - Ecoute la queue des patients nouvellement créés
-  - Pour chaque ID reçu, génère le QR code
-  - Idempotent : si le QR existe déjà, on saute
+  - Ecoute la queue des patients nouvellement crees
+  - Pour chaque ID reçu, genere le QR code
+  - Idempotent : si le QR existe dejà, on saute
 """
 
 import os
@@ -41,7 +41,7 @@ def load_config(env_path: str = ".env") -> dict:
 
 
 # ----------------------------------------------------------------------
-# Génération du QR
+# Generation du QR
 # ----------------------------------------------------------------------
 def build_qr_path(cdn_root: str, patient_id) -> Path:
     return Path(cdn_root) / str(patient_id) / "qrcode" / f"{patient_id}-qrcode.jpeg"
@@ -62,16 +62,16 @@ def generate_qr(content: str, out_path: Path) -> None:
 
 
 def handle_patient_id(patient_id: str, cfg: dict) -> None:
-    """Génère le QR code pour un ID patient donné."""
+    """Genere le QR code pour un ID patient donne."""
     pid = patient_id.strip()
     if not pid:
-        print("[WARN] message vide, ignoré")
+        print("[WARN] message vide, ignore")
         return
 
     qr_path = build_qr_path(cfg["cdn_root"], pid)
 
     if qr_path.exists():
-        print(f"[SKIP] {pid} → {qr_path} existe déjà")
+        print(f"[SKIP] {pid} → {qr_path} existe dejà")
         return
 
     content = cfg["web_url_tpl"].replace("{id}", pid)
@@ -107,11 +107,11 @@ def main():
     connection = pika.BlockingConnection(params)
     channel = connection.channel()
 
-    # La queue est normalement déjà créée par Spring (durable).
-    # On la redéclare de façon identique pour être robuste au démarrage.
+    # La queue est normalement dejà creee par Spring (durable).
+    # On la redeclare de façon identique pour etre robuste au demarrage.
     channel.queue_declare(queue=cfg["rmq_queue"], durable=True)
 
-    # On traite un message à la fois : évite les surcharges
+    # On traite un message à la fois : evite les surcharges
     channel.basic_qos(prefetch_count=1)
 
     def on_message(ch, method, properties, body):
@@ -119,12 +119,12 @@ def main():
             patient_id = body.decode("utf-8")
             print(f"[RMQ] reçu id={patient_id}")
             handle_patient_id(patient_id, cfg)
-            # ACK uniquement si tout s'est bien passé
+            # ACK uniquement si tout s'est bien passe
             ch.basic_ack(delivery_tag=method.delivery_tag)
         except Exception as e:
-            print(f"[ERR] traitement échoué : {e}")
-            # On ne fait PAS d'ack : le message sera redélivré (ou ira en DLQ si configurée)
-            # Pour éviter une boucle infinie, on peut faire basic_nack(requeue=False) :
+            print(f"[ERR] traitement echoue : {e}")
+            # On ne fait PAS d'ack : le message sera redelivre (ou ira en DLQ si configuree)
+            # Pour eviter une boucle infinie, on peut faire basic_nack(requeue=False) :
             ch.basic_nack(delivery_tag=method.delivery_tag, requeue=False)
 
     channel.basic_consume(queue=cfg["rmq_queue"],
@@ -135,7 +135,7 @@ def main():
     try:
         channel.start_consuming()
     except KeyboardInterrupt:
-        print("\n[RMQ] Arrêt demandé, fermeture...")
+        print("\n[RMQ] Arret demande, fermeture...")
         channel.stop_consuming()
     finally:
         connection.close()

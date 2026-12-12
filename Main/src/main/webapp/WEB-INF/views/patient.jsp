@@ -1,9 +1,11 @@
-<%@ page import="model.Patient,model.Utilisateur,model.Sexe" %>
+<%@ page import="java.util.List,model.Consultation,model.OrdonnanceMedicament,model.Patient,model.Utilisateur,model.Sexe" %>
 <%
 Patient patient = (Patient) request.getAttribute("patient");
 Utilisateur utilisateur = (Utilisateur) request.getAttribute("utilisateur");
 Sexe sexe = (Sexe) request.getAttribute("sexe");
 String role = (String) request.getAttribute("role");
+List<Consultation> consultations = (List<Consultation>) request.getAttribute("consultations");
+String message = (String) request.getAttribute("message");
 %>
 <!DOCTYPE html>
 <html lang="fr">
@@ -21,7 +23,8 @@ String role = (String) request.getAttribute("role");
         </div>
     </header>
     <main class="content-shell narrow-shell">
-        <div class="page-heading"><div><p class="eyebrow">DOSSIER PATIENT</p><h1><%= "admin".equals(role) ? "Dossier patient" : "Mon dossier" %></h1></div></div>
+        <div class="page-heading"><div><p class="eyebrow">DOSSIER PATIENT</p><h1><%= "patient".equals(role) ? "Mon dossier" : "Dossier patient" %></h1></div></div>
+        <% if (message != null) { %><p class="notice"><%= message %></p><% } %>
         <% String error = (String) request.getAttribute("error");
            if (error != null) { %>
             <p class="alert"><%= error %></p>
@@ -35,20 +38,57 @@ String role = (String) request.getAttribute("role");
                     <div><dt>Telephone</dt><dd><%= patient.getTelephone() == null ? "" : patient.getTelephone() %></dd></div>
                     <div class="full-width"><dt>Adresse</dt><dd><%= patient.getAdresse() == null ? "" : patient.getAdresse() %></dd></div>
                 </dl>
+                <% if ("medecin".equals(role)) { %>
+                    <a class="button button-primary consultation-create-link" href="<%= request.getContextPath() %>/consultations/new?patientId=<%= patient.getId() %>">+ Nouvelle consultation</a>
+                <% } %>
                 <% String qrcode = (String) request.getAttribute("qrcode"); %>
                 <div class="qrcode-section">
                     <h3>QR code du dossier</h3>
                     <% if (qrcode != null) { %>
                         <img class="qrcode-image" src="<%= qrcode %>" alt="QR code du patient <%= patient.getPrenom() %> <%= patient.getNom() %>">
                     <% } else { %>
-                        <p class="muted">Le QR code n'a pas encore été généré.</p>
+                        <p class="muted">Le QR code n'a pas encore ete genere.</p>
                     <% } %>
                 </div>
+                <section class="history-section" aria-labelledby="history-title">
+                    <div class="history-heading"><div><p class="eyebrow">SUIVI MEDICAL</p><h3 id="history-title">Consultations</h3></div><span class="record-count"><%= consultations == null ? 0 : consultations.size() %></span></div>
+                    <% if (consultations == null || consultations.isEmpty()) { %>
+                        <p class="empty-state">Aucune consultation enregistree.</p>
+                    <% } else { for (Consultation consultation : consultations) { %>
+                        <details class="consultation-entry">
+                            <summary><span><strong><%= consultation.getDateConsultation() %></strong><small><%= consultation.getBatiment() %> · Dr <%= consultation.getMedecinNom() %></small></span><span class="consultation-vitals"><%= consultation.getTension() %> mmHg · <%= consultation.getBpm() %> bpm</span></summary>
+                            <div class="consultation-content">
+                                <dl class="vitals-grid">
+                                    <div><dt>Poids</dt><dd><%= consultation.getPoids() %> kg</dd></div>
+                                    <div><dt>Temperature</dt><dd><%= consultation.getTemperature() %> °C</dd></div>
+                                    <div><dt>Frequence cardiaque</dt><dd><%= consultation.getBpm() %> bpm</dd></div>
+                                    <div><dt>Tension</dt><dd><%= consultation.getTension() %> mmHg</dd></div>
+                                </dl>
+                                <% if (consultation.getOrdonnance() == null) { %>
+                                    <p class="muted prescription-empty">Aucune ordonnance pour cette consultation.</p>
+                                <% } else { %>
+                                    <div class="prescription-block">
+                                        <h4>Ordonnance du <%= consultation.getOrdonnance().getDateOrdonnance() %></h4>
+                                        <ul class="prescription-list">
+                                            <% for (OrdonnanceMedicament medicament : consultation.getOrdonnance().getMedicaments()) { %>
+                                                <li>
+                                                    <strong><%= medicament.getMedicament() %></strong>
+                                                    <span>Matin <%= medicament.getDoseMatin() %> · Midi <%= medicament.getDoseMidi() %> · Soir <%= medicament.getDoseSoir() %></span>
+                                                    <small><%= medicament.getDureeJours() %> jour(s)<%= medicament.getInstructions() == null || medicament.getInstructions().isBlank() ? "" : " · " + medicament.getInstructions() %></small>
+                                                </li>
+                                            <% } %>
+                                        </ul>
+                                    </div>
+                                <% } %>
+                            </div>
+                        </details>
+                    <% } } %>
+                </section>
             </section>
         <% } else { %>
             <p class="alert">Aucun dossier patient n'est associe à ce compte. Contactez l'administration.</p>
         <% } %>
-        <% if ("admin".equals(role)) { %><p><a class="back-link" href="<%= request.getContextPath() %>/patients">Retour aux patients</a></p><% } %>
+        <% if ("admin".equals(role) || "medecin".equals(role)) { %><p><a class="back-link" href="<%= request.getContextPath() %>/patients">Retour aux patients</a></p><% } %>
     </main>
 </body>
 </html>

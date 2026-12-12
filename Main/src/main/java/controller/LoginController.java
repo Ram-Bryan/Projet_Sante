@@ -51,6 +51,7 @@ public class LoginController {
             modelView.addAttribute("patients", patientService.findAll());
             modelView.addAttribute("utilisateurs", patientService.findAllUtilisateurs());
             modelView.addAttribute("sexes", patientService.findAllSexes());
+            modelView.addAttribute("role", role.getLibelle());
             return modelView;
         }
         if ("patient".equals(role.getLibelle())) {
@@ -60,6 +61,22 @@ public class LoginController {
             modelView.addAttribute("utilisateur", utilisateur);
             modelView.addAttribute("sexe", patient == null ? null : patientService.findSexeById(patient.getSexeId()));
             modelView.addAttribute("qrcode", patient == null ? null : qrCodeService.findDataUri(patient.getId()));
+            modelView.addAttribute("role", role.getLibelle());
+            return modelView;
+        }
+        if ("medecin".equals(role.getLibelle())) {
+            ModelView modelView = new ModelView("patients");
+            modelView.addAttribute("patients", patientService.findAll());
+            modelView.addAttribute("utilisateurs", patientService.findAllUtilisateurs());
+            modelView.addAttribute("sexes", patientService.findAllSexes());
+            modelView.addAttribute("role", role.getLibelle());
+            return modelView;
+        }
+        if ("medecin".equals(role.getLibelle())) {
+            ModelView modelView = new ModelView("patients");
+            modelView.addAttribute("patients", patientService.findAll());
+            modelView.addAttribute("utilisateurs", patientService.findAllUtilisateurs());
+            modelView.addAttribute("sexes", patientService.findAllSexes());
             modelView.addAttribute("role", role.getLibelle());
             return modelView;
         }

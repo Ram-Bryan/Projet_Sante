@@ -19,7 +19,7 @@ public class RabbitConfig {
 
     @Bean
     public Queue patientQueue() {
-        // durable = true : la queue survit à un redémarrage de RabbitMQ
+        // durable = true : la queue survit à un redemarrage de RabbitMQ
         return QueueBuilder.durable(queue).build();
     }
 

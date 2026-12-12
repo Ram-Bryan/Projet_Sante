@@ -1,12 +1,37 @@
 <?php
 $config = require __DIR__ . '/../config.php';
 
+function apiGetJson(string $url): ?array
+{
+    $context = stream_context_create([
+        'http' => [
+            'method' => 'GET',
+            'timeout' => 5,
+            'ignore_errors' => true,
+        ],
+    ]);
+    $response = @file_get_contents($url, false, $context);
+    if ($response === false) {
+        return null;
+    }
+    $data = json_decode($response, true);
+    return is_array($data) ? $data : null;
+}
+
+function escapeHtml($value): string
+{
+    return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 if (!$id) {
     http_response_code(400);
     exit('Identifiant invalide');
 }
 $qrUrl = $config['cdn_url'] . "/patient/$id/qrcode/$id-qrcode.jpeg";
+$apiBaseUrl = rtrim($config['api_url'], '/');
+$patient = apiGetJson($apiBaseUrl . '/patient?id=' . rawurlencode((string) $id));
+$consultations = apiGetJson($apiBaseUrl . '/patient/consultations?id=' . rawurlencode((string) $id)) ?? [];
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -14,8 +39,6 @@ $qrUrl = $config['cdn_url'] . "/patient/$id/qrcode/$id-qrcode.jpeg";
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Fiche patient</title>
-</head>
-
 <style>
     :root {
     --primary: #2c7be5;
@@ -137,48 +160,59 @@ h1 {
     }
 }
 </style>
+<link rel="stylesheet" href="style.css">
+</head>
 
-<body>
-    <h1>Fiche patient</h1>
-    <p id="message">Chargement...</p>
-
-    <div id="fiche" hidden>
-        <p><strong>Nom :</strong> <span id="nom"></span></p>
-        <p><strong>Prénom :</strong> <span id="prenom"></span></p>
-        <p><strong>Date de naissance :</strong> <span id="date_naissance"></span></p>
-        <p><strong>Sexe :</strong> <span id="sexe"></span></p>
-        <p><strong>Téléphone :</strong> <span id="telephone"></span></p>
-        <p><strong>Adresse :</strong> <span id="adresse"></span></p>
-        <p><strong>Email :</strong> <span id="email"></span></p>
-        <img src="<?= htmlspecialchars($qrUrl) ?>" alt="QR code du patient" width="200">
+<body class="php-patient">
+    <h1 class="page-title">Fiche patient</h1>
+    <?php if ($patient === null): ?>
+        <p id="message">Patient introuvable ou API Java indisponible.</p>
+    <?php else: ?>
+    <div class="php-fiche">
+        <p><strong>Nom :</strong> <span><?= escapeHtml($patient['nom'] ?? '') ?></span></p>
+        <p><strong>Prenom :</strong> <span><?= escapeHtml($patient['prenom'] ?? '') ?></span></p>
+        <p><strong>Date de naissance :</strong> <span><?= escapeHtml($patient['dateNaissance'] ?? '') ?></span></p>
+        <p><strong>Sexe :</strong> <span><?= escapeHtml($patient['sexeLibelle'] ?? '') ?></span></p>
+        <p><strong>Telephone :</strong> <span><?= escapeHtml($patient['telephone'] ?? '') ?></span></p>
+        <p><strong>Adresse :</strong> <span><?= escapeHtml($patient['adresse'] ?? '') ?></span></p>
+        <p><strong>Email :</strong> <span><?= escapeHtml($patient['email'] ?? '') ?></span></p>
+        <img src="<?= escapeHtml($qrUrl) ?>" alt="QR code du patient" width="200">
+        <section class="history-section" aria-labelledby="history-title">
+            <h2 id="history-title">Historique des consultations</h2>
+            <?php if ($consultations === []): ?>
+                <p class="muted">Aucune consultation enregistree.</p>
+            <?php else: foreach ($consultations as $consultation): ?>
+                <details class="consultation-entry">
+                    <summary>
+                        <span><strong><?= escapeHtml($consultation['dateConsultation'] ?? '') ?></strong><small><?= escapeHtml($consultation['batiment'] ?? '') ?> · Dr <?= escapeHtml($consultation['medecinNom'] ?? '') ?></small></span>
+                        <span class="consultation-vitals"><?= escapeHtml($consultation['tension'] ?? '') ?> mmHg · <?= escapeHtml($consultation['bpm'] ?? '') ?> bpm</span>
+                    </summary>
+                    <div class="consultation-content">
+                        <div class="vitals-grid">
+                            <div><small>Poids</small><strong><?= escapeHtml($consultation['poids'] ?? '') ?> kg</strong></div>
+                            <div><small>Temperature</small><strong><?= escapeHtml($consultation['temperature'] ?? '') ?> °C</strong></div>
+                            <div><small>Frequence cardiaque</small><strong><?= escapeHtml($consultation['bpm'] ?? '') ?> bpm</strong></div>
+                            <div><small>Tension</small><strong><?= escapeHtml($consultation['tension'] ?? '') ?> mmHg</strong></div>
+                        </div>
+                        <?php $ordonnance = $consultation['ordonnance'] ?? null; ?>
+                        <?php if (!is_array($ordonnance)): ?>
+                            <p class="muted">Aucune ordonnance pour cette consultation.</p>
+                        <?php else: ?>
+                            <div class="prescription-block">
+                                <h3>Ordonnance du <?= escapeHtml($ordonnance['dateOrdonnance'] ?? '') ?></h3>
+                                <ul class="prescription-list">
+                                    <?php foreach (($ordonnance['medicaments'] ?? []) as $medicament): ?>
+                                        <li><strong><?= escapeHtml($medicament['medicament'] ?? '') ?></strong><span>Matin <?= escapeHtml($medicament['doseMatin'] ?? '0') ?> · Midi <?= escapeHtml($medicament['doseMidi'] ?? '0') ?> · Soir <?= escapeHtml($medicament['doseSoir'] ?? '0') ?></span><small><?= escapeHtml($medicament['dureeJours'] ?? '') ?> jour(s)<?= empty($medicament['instructions']) ? '' : ' · ' . escapeHtml($medicament['instructions']) ?></small></li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                </details>
+            <?php endforeach; endif; ?>
+        </section>
     </div>
+    <?php endif; ?>
 
-    <script>
-        const id = <?= $id ?>;
-
-        fetch('/api/patient?id=' + id)
-            .then(r => {
-                if (!r.ok) throw new Error('Erreur ' + r.status);
-                return r.json();
-            })
-            .then(p => {
-                if (!p) {
-                    document.getElementById('message').textContent = 'Patient introuvable.';
-                    return;
-                }
-                document.getElementById('nom').textContent = p.nom;
-                document.getElementById('prenom').textContent = p.prenom;
-                document.getElementById('date_naissance').textContent = p.dateNaissance;
-                document.getElementById('sexe').textContent = p.sexeLibelle;
-                document.getElementById('telephone').textContent = p.telephone ?? '';
-                document.getElementById('adresse').textContent = p.adresse ?? '';
-                document.getElementById('email').textContent = p.email;
-                document.getElementById('message').hidden = true;
-                document.getElementById('fiche').hidden = false;
-            })
-            .catch(() => {
-                document.getElementById('message').textContent = 'Impossible de charger le patient.';
-            });
-    </script>
-</body>
+    </body>
 </html>

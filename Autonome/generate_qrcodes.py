@@ -2,7 +2,7 @@
 """
 Script autonome :
   1. Appelle l'API getAll() des patients (HTTP GET)
-  2. Pour chaque patient, genère un QR code (si absent)
+  2. Pour chaque patient, genere un QR code (si absent)
   3. Le stocke dans /usr/local/cdn/patient/{id}/qrcode/{id}-qrcode.jpeg
 
 Configuration chargee depuis un fichier .env (python-dotenv).
@@ -22,7 +22,7 @@ def load_config(env_path: str = ".env") -> dict:
     if not os.path.isfile(env_path):
         raise FileNotFoundError(f"Fichier de config introuvable : {env_path}")
 
-    # override=True : le .env prend le pas sur les variables d'env système
+    # override=True : le .env prend le pas sur les variables d'env systeme
     load_dotenv(dotenv_path=env_path, override=True)
 
     required = ["API_PATIENTS_URL", "PATIENT_WEB_URL", "CDN_ROOT"]

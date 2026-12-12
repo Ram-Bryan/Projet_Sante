@@ -101,7 +101,7 @@ public class PatientService {
         patient.setAdresse(clean(patient.getAdresse()));
         if (patient.getNom().isEmpty() || patient.getNom().length() > 100
                 || patient.getPrenom().isEmpty() || patient.getPrenom().length() > 100) {
-            throw new IllegalArgumentException("Le nom et le prenom sont obligatoires (100 caractères maximum).");
+            throw new IllegalArgumentException("Le nom et le prenom sont obligatoires (100 caracteres maximum).");
         }
         if (patient.getDateNaissance() == null || patient.getDateNaissance().isAfter(LocalDate.now())) {
             throw new IllegalArgumentException("La date de naissance est invalide.");
@@ -110,7 +110,7 @@ public class PatientService {
             throw new IllegalArgumentException("Veuillez selectionner un sexe.");
         }
         if (patient.getTelephone().length() > 20) {
-            throw new IllegalArgumentException("Le numero de telephone ne peut pas depasser 20 caractères.");
+            throw new IllegalArgumentException("Le numero de telephone ne peut pas depasser 20 caracteres.");
         }
     }
 

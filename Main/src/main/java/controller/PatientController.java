@@ -11,13 +11,11 @@ import mg.itu.model.ModelView;
 import mg.itu.model.MySession;
 import model.Patient;
 import model.Utilisateur;
+import service.ConsultationService;
 import service.PatientEventPublisher;
 import service.PatientService;
 import service.QrCodeService;
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 @Controller
 public class PatientController {
@@ -31,6 +29,9 @@ public class PatientController {
     @Autowired
     private QrCodeService qrCodeService;
 
+    @Autowired
+    private ConsultationService consultationService;
+
     @WebAPI
     @UrlMapping(url = "/api/patients", method = "GET")
     public List<Patient> findAll() {
@@ -39,11 +40,11 @@ public class PatientController {
 
     @WebAPI
     @UrlMapping(url = "/api/patient", method = "GET")
-    public Patient findByIdJson(int id) {
+    public Patient findByIdJson(long id) {
         return patientService.findById(id);
     }
 
-    @Auth(roles = { "admin", "patient" })
+    @Auth(roles = { "admin", "patient", "medecin" })
     @UrlMapping(url = "/patients", method = "GET")
     public ModelView patients(String id, MySession session) {
         String role = session.getSession("auth-role", String.class);
@@ -79,6 +80,7 @@ public class PatientController {
             modelView.addAttribute("utilisateur", patientService.findUtilisateurById(patient.getUtilisateurId()));
             modelView.addAttribute("sexe", patientService.findSexeById(patient.getSexeId()));
             modelView.addAttribute("qrcode", qrCodeService.findDataUri(patient.getId()));
+            modelView.addAttribute("consultations", consultationService.findByPatientId(patient.getId()));
             modelView.addAttribute("role", role);
             return modelView;
         }
@@ -90,6 +92,8 @@ public class PatientController {
             modelView.addAttribute("utilisateur", userId == null ? null : patientService.findUtilisateurById(userId));
             modelView.addAttribute("sexe", patient == null ? null : patientService.findSexeById(patient.getSexeId()));
             modelView.addAttribute("qrcode", patient == null ? null : qrCodeService.findDataUri(patient.getId()));
+            modelView.addAttribute("consultations", patient == null ? List.of()
+                    : consultationService.findByPatientId(patient.getId()));
             modelView.addAttribute("role", role);
             return modelView;
         }
@@ -98,6 +102,7 @@ public class PatientController {
         modelView.addAttribute("patients", patientService.findAll());
         modelView.addAttribute("utilisateurs", patientService.findAllUtilisateurs());
         modelView.addAttribute("sexes", patientService.findAllSexes());
+        modelView.addAttribute("role", role);
         return modelView;
     }
 
