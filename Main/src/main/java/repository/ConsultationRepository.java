@@ -76,6 +76,7 @@ public class ConsultationRepository {
                     long medicamentId = rs.getLong("medicament_id");
                     if (!rs.wasNull()) {
                         OrdonnanceMedicament medicament = new OrdonnanceMedicament();
+                        medicament.setMedicamentId(rs.getInt("medicament_id"));
                         medicament.setMedicament(rs.getString("medicament"));
                         medicament.setDoseMatin(rs.getBigDecimal("dose_matin"));
                         medicament.setDoseMidi(rs.getBigDecimal("dose_midi"));
@@ -94,13 +95,13 @@ public class ConsultationRepository {
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbcTemplate.update(connection -> {
             PreparedStatement statement = connection.prepareStatement(
-                "INSERT INTO consultation (patient_id, medecin_id, batiment_id, date_consultation, tension, poids, temperature, bpm) "
+                    "INSERT INTO consultation (patient_id, medecin_id, batiment_id, date_consultation, tension, poids, temperature, bpm) "
                             + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)", Statement.RETURN_GENERATED_KEYS);
             statement.setLong(1, consultation.getPatientId());
             statement.setLong(2, medecinId);
             statement.setInt(3, consultation.getBatimentId());
             statement.setTimestamp(4,
-                Timestamp.valueOf(LocalDate.parse(consultation.getDateConsultation()).atStartOfDay()));
+                    Timestamp.valueOf(LocalDate.parse(consultation.getDateConsultation()).atStartOfDay()));
             statement.setShort(5, consultation.getTension());
             statement.setBigDecimal(6, consultation.getPoids());
             statement.setBigDecimal(7, consultation.getTemperature());
@@ -121,6 +122,49 @@ public class ConsultationRepository {
             return statement;
         }, keyHolder);
         return keyHolder.getKey().longValue();
+    }
+
+    public boolean belongsToPatient(long consultationId, long patientId) {
+        Integer count = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM consultation WHERE id = ? AND patient_id = ?",
+                Integer.class, consultationId, patientId);
+        return count != null && count > 0;
+    }
+
+    public Long findOrdonnanceId(long consultationId) {
+        List<Long> ids = jdbcTemplate.query("SELECT id FROM ordonnance WHERE consultation_id = ?",
+                (rs, rowNum) -> rs.getLong("id"), consultationId);
+        return ids.isEmpty() ? null : ids.get(0);
+    }
+
+    public void update(Consultation consultation) {
+        jdbcTemplate.update("UPDATE consultation SET batiment_id = ?, date_consultation = ?, tension = ?, "
+                        + "poids = ?, temperature = ?, bpm = ? WHERE id = ?",
+                consultation.getBatimentId(),
+                Timestamp.valueOf(LocalDate.parse(consultation.getDateConsultation()).atStartOfDay()),
+                consultation.getTension(), consultation.getPoids(), consultation.getTemperature(),
+                consultation.getBpm(), consultation.getId());
+    }
+
+    public void updateOrdonnance(long ordonnanceId, String date) {
+        jdbcTemplate.update("UPDATE ordonnance SET date_ordonnance = ? WHERE id = ?",
+                Timestamp.valueOf(LocalDate.parse(date).atStartOfDay()), ordonnanceId);
+    }
+
+    public void deleteMedications(long ordonnanceId) {
+        jdbcTemplate.update("DELETE FROM ordonnance_medicament WHERE ordonnance_id = ?", ordonnanceId);
+    }
+
+    public void deleteOrdonnance(long ordonnanceId) {
+        deleteMedications(ordonnanceId);
+        jdbcTemplate.update("DELETE FROM ordonnance WHERE id = ?", ordonnanceId);
+    }
+
+    public void deleteConsultation(long consultationId) {
+        jdbcTemplate.update("DELETE om FROM ordonnance_medicament om JOIN ordonnance o "
+                + "ON o.id = om.ordonnance_id WHERE o.consultation_id = ?", consultationId);
+        jdbcTemplate.update("DELETE FROM ordonnance WHERE consultation_id = ?", consultationId);
+        jdbcTemplate.update("DELETE FROM consultation WHERE id = ?", consultationId);
     }
 
     public void addMedicament(long ordonnanceId, OrdonnanceMedicament medicament) {

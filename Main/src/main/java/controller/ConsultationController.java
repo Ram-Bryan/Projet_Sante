@@ -63,6 +63,40 @@ public class ConsultationController {
         }
     }
 
+    @Auth(roles = { "medecin" })
+    @UrlMapping(url = "/consultations/update", method = "POST")
+    public ModelView update(Consultation consultation, String ordonnanceJson) {
+        long patientId = consultation == null ? 0 : consultation.getPatientId();
+        try {
+            consultationService.update(consultation, ordonnanceJson);
+            return patientDetail(patientId, "La consultation et son ordonnance ont ete mises à jour.", null);
+        } catch (IllegalArgumentException exception) {
+            return patientDetail(patientId, null, exception.getMessage());
+        }
+    }
+
+    @Auth(roles = { "medecin" })
+    @UrlMapping(url = "/consultations/delete", method = "POST")
+    public ModelView delete(long id, long patientId) {
+        try {
+            consultationService.delete(id, patientId);
+            return patientDetail(patientId, "La consultation a ete supprimee.", null);
+        } catch (IllegalArgumentException exception) {
+            return patientDetail(patientId, null, exception.getMessage());
+        }
+    }
+
+    @Auth(roles = { "medecin" })
+    @UrlMapping(url = "/consultations/ordonnance/delete", method = "POST")
+    public ModelView deleteOrdonnance(long consultationId, long patientId) {
+        try {
+            consultationService.deleteOrdonnance(consultationId, patientId);
+            return patientDetail(patientId, "L'ordonnance a ete supprimee.", null);
+        } catch (IllegalArgumentException exception) {
+            return patientDetail(patientId, null, exception.getMessage());
+        }
+    }
+
     private ModelView patientDetail(long patientId, String message, String error) {
         Patient patient = patientService.findById(patientId);
         ModelView modelView = new ModelView("patient");

@@ -104,6 +104,21 @@ small { margin-top: 6px; font-size: 12px; }
 .consultation-entry summary small { margin: 0; }
 .consultation-vitals { flex: 0 0 auto; color: var(--teal-dark); font-size: 13px; font-weight: 700; }
 .consultation-content { padding: 4px 16px 16px; border-top: 1px solid var(--line); }
+.consultation-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin: 12px 0 16px; }
+.consultation-actions form { margin: 0; }
+.consultation-editor { margin: 0 0 18px; padding: 18px; border: 1px solid var(--line); border-radius: 7px; background: #f8fbf9; }
+.consultation-editor[hidden] { display: none; }
+.edit-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+.edit-grid label, .edit-prescription label { display: block; font-size: 12px; }
+.edit-prescription { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+.edit-prescription h4 { margin: 0; font-family: var(--font-display); }
+.edit-medication-list { display: grid; gap: 10px; margin-top: 13px; }
+.edit-medication-row { position: relative; display: grid; grid-template-columns: 1.5fr repeat(4, minmax(75px, .7fr)); gap: 10px; align-items: end; padding: 14px 48px 14px 14px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+.edit-medication-row .edit-instructions { grid-column: span 2; }
+.edit-medication-row .remove-edit-medication { position: absolute; top: 10px; right: 10px; }
+.prescription-date-field { display: block; max-width: 260px; margin-top: 15px; }
+.remove-prescription-form { margin-top: 14px; }
+.text-danger { padding: 0; border: 0; background: transparent; color: var(--coral); font-weight: 600; cursor: pointer; }
 .vitals-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 14px 0; }
 .vitals-grid dt { color: var(--muted); font-size: 12px; }
 .vitals-grid dd { margin: 3px 0 0; font-weight: 700; }
@@ -158,6 +173,9 @@ small { margin-top: 6px; font-size: 12px; }
     .vitals-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .prescription-list li { grid-template-columns: 1fr; gap: 4px; }
     .medication-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .edit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .edit-medication-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .edit-medication-row > label:first-child, .edit-medication-row .edit-instructions { grid-column: 1 / -1; }
 }
 @media (max-width: 520px) {
     .home-overview { grid-template-columns: 1fr; }
@@ -187,4 +205,8 @@ small { margin-top: 6px; font-size: 12px; }
     .full-width { grid-column: auto; }
     .patient-form, .detail-panel { padding: 20px; }
     .row-actions { align-items: flex-start; flex-direction: column; }
+    .edit-grid { grid-template-columns: 1fr; }
+    .consultation-editor { padding: 13px; }
+    .consultation-actions { align-items: stretch; }
+    .consultation-actions .button { width: 100%; }
 }

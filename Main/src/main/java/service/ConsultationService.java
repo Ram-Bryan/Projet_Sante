@@ -60,25 +60,78 @@ public class ConsultationService {
         validateConsultation(consultation);
 
         List<OrdonnanceMedicament> medicaments = parseMedicaments(ordonnanceJson);
+        validateMedicaments(medicaments);
         if (!medicaments.isEmpty()) {
             validateDate(consultation.getDateOrdonnance(), "ordonnance");
-        }
-        Set<Integer> medicamentIds = new HashSet<>();
-        for (OrdonnanceMedicament medicament : medicaments) {
-            validateMedicament(medicament);
-            if (!medicamentIds.add(medicament.getMedicamentId())) {
-                throw new IllegalArgumentException("Un medicament ne peut apparaître qu'une fois par ordonnance.");
-            }
         }
 
         long consultationId = consultationRepository.create(consultation, medecinId);
         if (!medicaments.isEmpty()) {
-            long ordonnanceId = consultationRepository.createOrdonnance(consultationId, consultation.getDateOrdonnance());
+            long ordonnanceId = consultationRepository.createOrdonnance(
+                    consultationId, consultation.getDateOrdonnance());
             for (OrdonnanceMedicament medicament : medicaments) {
                 consultationRepository.addMedicament(ordonnanceId, medicament);
             }
         }
         return consultationId;
+    }
+
+    @Transactional
+    public void update(Consultation consultation, String ordonnanceJson) {
+        if (consultation == null || consultation.getId() <= 0
+                || patientRepository.findById(consultation.getPatientId()) == null) {
+            throw new IllegalArgumentException("Consultation ou patient introuvable.");
+        }
+        if (!consultationRepository.belongsToPatient(consultation.getId(), consultation.getPatientId())) {
+            throw new IllegalArgumentException("Cette consultation n'est pas accessible pour modification.");
+        }
+
+        validateConsultation(consultation);
+        List<OrdonnanceMedicament> medicaments = parseMedicaments(ordonnanceJson);
+        validateMedicaments(medicaments);
+        Long ordonnanceId = consultationRepository.findOrdonnanceId(consultation.getId());
+        if (!medicaments.isEmpty()) {
+            validateDate(consultation.getDateOrdonnance(), "ordonnance");
+        }
+
+        consultationRepository.update(consultation);
+        if (medicaments.isEmpty()) {
+            if (ordonnanceId != null) {
+                consultationRepository.deleteOrdonnance(ordonnanceId);
+            }
+            return;
+        }
+
+        if (ordonnanceId == null) {
+            ordonnanceId = consultationRepository.createOrdonnance(
+                    consultation.getId(), consultation.getDateOrdonnance());
+        } else {
+            consultationRepository.updateOrdonnance(ordonnanceId, consultation.getDateOrdonnance());
+            consultationRepository.deleteMedications(ordonnanceId);
+        }
+        for (OrdonnanceMedicament medicament : medicaments) {
+            consultationRepository.addMedicament(ordonnanceId, medicament);
+        }
+    }
+
+    @Transactional
+    public void delete(long consultationId, long patientId) {
+        if (!consultationRepository.belongsToPatient(consultationId, patientId)) {
+            throw new IllegalArgumentException("Cette consultation n'est pas accessible pour suppression.");
+        }
+        consultationRepository.deleteConsultation(consultationId);
+    }
+
+    @Transactional
+    public void deleteOrdonnance(long consultationId, long patientId) {
+        if (!consultationRepository.belongsToPatient(consultationId, patientId)) {
+            throw new IllegalArgumentException("Cette ordonnance n'est pas accessible pour suppression.");
+        }
+        Long ordonnanceId = consultationRepository.findOrdonnanceId(consultationId);
+        if (ordonnanceId == null) {
+            throw new IllegalArgumentException("Ordonnance introuvable.");
+        }
+        consultationRepository.deleteOrdonnance(ordonnanceId);
     }
 
     private List<OrdonnanceMedicament> parseMedicaments(String ordonnanceJson) {
@@ -91,6 +144,16 @@ public class ConsultationService {
             return medicaments == null ? List.of() : medicaments;
         } catch (IOException exception) {
             throw new IllegalArgumentException("Les lignes de l'ordonnance sont invalides.");
+        }
+    }
+
+    private void validateMedicaments(List<OrdonnanceMedicament> medicaments) {
+        Set<Integer> medicamentIds = new HashSet<>();
+        for (OrdonnanceMedicament medicament : medicaments) {
+            validateMedicament(medicament);
+            if (!medicamentIds.add(medicament.getMedicamentId())) {
+                throw new IllegalArgumentException("Un medicament ne peut apparaître qu'une fois par ordonnance.");
+            }
         }
     }
 

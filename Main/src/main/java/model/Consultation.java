@@ -10,8 +10,8 @@ public class Consultation {
     private String medecinNom;
     private int batimentId;
     private String batiment;
-    private String dateConsultation;
     private String dateOrdonnance;
+    private String dateConsultation;
     private Short tension;
     private BigDecimal poids;
     private BigDecimal temperature;
