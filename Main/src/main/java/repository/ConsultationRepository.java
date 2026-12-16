@@ -3,6 +3,7 @@ package repository;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
 import java.sql.Timestamp;
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -93,26 +94,30 @@ public class ConsultationRepository {
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbcTemplate.update(connection -> {
             PreparedStatement statement = connection.prepareStatement(
-                    "INSERT INTO consultation (patient_id, medecin_id, batiment_id, tension, poids, temperature, bpm) "
-                            + "VALUES (?, ?, ?, ?, ?, ?, ?)", Statement.RETURN_GENERATED_KEYS);
+                "INSERT INTO consultation (patient_id, medecin_id, batiment_id, date_consultation, tension, poids, temperature, bpm) "
+                            + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)", Statement.RETURN_GENERATED_KEYS);
             statement.setLong(1, consultation.getPatientId());
             statement.setLong(2, medecinId);
             statement.setInt(3, consultation.getBatimentId());
-            statement.setShort(4, consultation.getTension());
-            statement.setBigDecimal(5, consultation.getPoids());
-            statement.setBigDecimal(6, consultation.getTemperature());
-            statement.setShort(7, consultation.getBpm());
+            statement.setTimestamp(4,
+                Timestamp.valueOf(LocalDate.parse(consultation.getDateConsultation()).atStartOfDay()));
+            statement.setShort(5, consultation.getTension());
+            statement.setBigDecimal(6, consultation.getPoids());
+            statement.setBigDecimal(7, consultation.getTemperature());
+            statement.setShort(8, consultation.getBpm());
             return statement;
         }, keyHolder);
         return keyHolder.getKey().longValue();
     }
 
-    public long createOrdonnance(long consultationId) {
+    public long createOrdonnance(long consultationId, String ordonnanceDate) {
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbcTemplate.update(connection -> {
             PreparedStatement statement = connection.prepareStatement(
-                    "INSERT INTO ordonnance (consultation_id) VALUES (?)", Statement.RETURN_GENERATED_KEYS);
+                    "INSERT INTO ordonnance (consultation_id, date_ordonnance) VALUES (?, ?)",
+                    Statement.RETURN_GENERATED_KEYS);
             statement.setLong(1, consultationId);
+            statement.setTimestamp(2, Timestamp.valueOf(LocalDate.parse(ordonnanceDate).atStartOfDay()));
             return statement;
         }, keyHolder);
         return keyHolder.getKey().longValue();

@@ -2,6 +2,8 @@ package service;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -58,6 +60,9 @@ public class ConsultationService {
         validateConsultation(consultation);
 
         List<OrdonnanceMedicament> medicaments = parseMedicaments(ordonnanceJson);
+        if (!medicaments.isEmpty()) {
+            validateDate(consultation.getDateOrdonnance(), "ordonnance");
+        }
         Set<Integer> medicamentIds = new HashSet<>();
         for (OrdonnanceMedicament medicament : medicaments) {
             validateMedicament(medicament);
@@ -68,7 +73,7 @@ public class ConsultationService {
 
         long consultationId = consultationRepository.create(consultation, medecinId);
         if (!medicaments.isEmpty()) {
-            long ordonnanceId = consultationRepository.createOrdonnance(consultationId);
+            long ordonnanceId = consultationRepository.createOrdonnance(consultationId, consultation.getDateOrdonnance());
             for (OrdonnanceMedicament medicament : medicaments) {
                 consultationRepository.addMedicament(ordonnanceId, medicament);
             }
@@ -93,10 +98,19 @@ public class ConsultationService {
         if (consultation.getBatimentId() <= 0 || !batimentRepository.exists(consultation.getBatimentId())) {
             throw new IllegalArgumentException("Veuillez selectionner un batiment existant.");
         }
+        validateDate(consultation.getDateConsultation(), "consultation");
         if (consultation.getTension() == null || consultation.getBpm() == null
                 || !fitsColumn(consultation.getPoids(), "999.99")
                 || !fitsColumn(consultation.getTemperature(), "999.9")) {
             throw new IllegalArgumentException("Saisissez des valeurs numeriques compatibles avec les colonnes du dossier.");
+        }
+    }
+
+    private void validateDate(String value, String label) {
+        try {
+            LocalDate.parse(value);
+        } catch (DateTimeParseException | NullPointerException exception) {
+            throw new IllegalArgumentException("Veuillez saisir une date de " + label + " valide.");
         }
     }
 

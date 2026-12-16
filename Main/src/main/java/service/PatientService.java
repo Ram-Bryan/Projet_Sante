@@ -1,6 +1,5 @@
 package service;
 
-import java.time.LocalDate;
 import java.util.List;
 
 import org.mindrot.jbcrypt.BCrypt;
@@ -103,7 +102,7 @@ public class PatientService {
                 || patient.getPrenom().isEmpty() || patient.getPrenom().length() > 100) {
             throw new IllegalArgumentException("Le nom et le prenom sont obligatoires (100 caracteres maximum).");
         }
-        if (patient.getDateNaissance() == null || patient.getDateNaissance().isAfter(LocalDate.now())) {
+        if (patient.getDateNaissance() == null) {
             throw new IllegalArgumentException("La date de naissance est invalide.");
         }
         if (patient.getSexeId() <= 0) {

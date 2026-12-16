@@ -1,9 +1,15 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ page import="java.util.List,model.Patient" %>
+<%@ page import="java.util.List,java.time.LocalDate,model.Patient,model.Consultation" %>
 <%
 Object selectedPatientIdValue = request.getAttribute("patientId");
 String selectedPatientId = selectedPatientIdValue == null ? "" : selectedPatientIdValue.toString();
 List<Patient> patients = (List<Patient>) request.getAttribute("patients");
+Consultation consultation = (Consultation) request.getAttribute("consultation");
+String today = LocalDate.now().toString();
+String consultationDate = consultation == null || consultation.getDateConsultation() == null
+    || consultation.getDateConsultation().isBlank() ? today : consultation.getDateConsultation();
+String ordonnanceDate = consultation == null || consultation.getDateOrdonnance() == null
+    || consultation.getDateOrdonnance().isBlank() ? today : consultation.getDateOrdonnance();
 String error = (String) request.getAttribute("error");
 %>
 <!DOCTYPE html>
@@ -41,6 +47,7 @@ String error = (String) request.getAttribute("error");
                             <% } } %>
                         </select>
                     </div>
+                    <div><label for="dateConsultation">Date de consultation</label><input id="dateConsultation" name="dateConsultation" type="date" required value="<%= consultationDate %>"></div>
                     <div>
                         <label for="batiment">Batiment</label>
                         <select id="batiment" name="batimentId" disabled>
@@ -65,6 +72,7 @@ String error = (String) request.getAttribute("error");
                     <button class="button button-small" type="button" id="add-medication">+ Ajouter un medicament</button>
                 </div>
                 <p class="muted">Sans medicament ajoute, la consultation sera enregistree sans ordonnance. <a href="<%= request.getContextPath() %>/medicaments">Gerer le catalogue</a></p>
+                <div><label for="dateOrdonnance">Date de l'ordonnance</label><input id="dateOrdonnance" name="dateOrdonnance" type="date" value="<%= ordonnanceDate %>"></div>
                 <small id="medication-status" role="status"></small>
                 <div id="medication-list" class="medication-list" aria-live="polite"></div>
                 <input type="hidden" name="ordonnanceJson" id="ordonnanceJson" value="[]">

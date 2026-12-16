@@ -11,6 +11,7 @@ public class Consultation {
     private int batimentId;
     private String batiment;
     private String dateConsultation;
+    private String dateOrdonnance;
     private Short tension;
     private BigDecimal poids;
     private BigDecimal temperature;
@@ -31,6 +32,8 @@ public class Consultation {
     public void setBatiment(String batiment) { this.batiment = batiment; }
     public String getDateConsultation() { return dateConsultation; }
     public void setDateConsultation(String dateConsultation) { this.dateConsultation = dateConsultation; }
+    public String getDateOrdonnance() { return dateOrdonnance; }
+    public void setDateOrdonnance(String dateOrdonnance) { this.dateOrdonnance = dateOrdonnance; }
     public Short getTension() { return tension; }
     public void setTension(Short tension) { this.tension = tension; }
     public BigDecimal getPoids() { return poids; }
