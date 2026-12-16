@@ -3,7 +3,7 @@
 Consumer RabbitMQ :
   - Ecoute la queue des patients nouvellement crees
   - Pour chaque ID reçu, genere le QR code
-  - Idempotent : si le QR existe dejà, on saute
+    - Regenere le QR même s'il existe déjà
 """
 
 import os
@@ -70,13 +70,11 @@ def handle_patient_id(patient_id: str, cfg: dict) -> None:
 
     qr_path = build_qr_path(cfg["cdn_root"], pid)
 
-    if qr_path.exists():
-        print(f"[SKIP] {pid} → {qr_path} existe dejà")
-        return
-
+    existed = qr_path.exists()
     content = cfg["web_url_tpl"].replace("{id}", pid)
     generate_qr(content, qr_path)
-    print(f"[OK]   {pid} → {qr_path}  ({content})")
+    status = "UPD" if existed else "OK"
+    print(f"[{status}]   {pid} → {qr_path}  ({content})")
 
 
 # ----------------------------------------------------------------------
