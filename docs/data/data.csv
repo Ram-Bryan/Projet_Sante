@@ -1,0 +1,11 @@
+nif;stat;cin;libelle;tel
+NIF1001;Personne physique;CIN-A-001;Rakoto Jean;0341234567
+NIF1002;Personne physique;CIN-A-001;Rakot Jean;0341234567
+NIF1003;Personne physique;CIN-A-002;Rasoa Marie;0321112233
+NIF1004;Personne morale;;Randria Paul SARL;022555666
+NIF1005;Personne physique;CIN-A-005;Rasoanaivo Hanta;0349876543
+NIF1006;Personne physique;CIN-A-006;Rakotomalala Alain;0334445555
+NIF1007;Personne physique;CIN-A-006;Rakotomalala Alin;0334445555
+NIF1008;Personne morale;;Razafy Naina SARL;022777888
+NIF1009;Personne physique;CIN-A-009;Andriamana Patrick;0340001122
+NIF1010;Personne physique;CIN-A-010;Rasoamalala Lalao;0346667777
